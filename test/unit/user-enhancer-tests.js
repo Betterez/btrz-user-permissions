@@ -1,10 +1,10 @@
+const {describe, it, beforeEach, afterEach} = require("node:test");
+const assert = require("node:assert/strict");
+const sinon = require("sinon");
+const {SimpleDao, mockSimpleDao} = require("btrz-simple-dao");
+const {UserPermissions} = require("../../index.js");
+
 describe("enhanceRequestUser()", () => {
-  const {expect} = require("chai");
-  const sinon = require("sinon");
-
-  const {SimpleDao, mockSimpleDao} = require("btrz-simple-dao");
-  const {UserPermissions} = require("../../index.js");
-
   const userId = SimpleDao.objectId().toString();
   const mockJwtUser = {_id: userId, id: userId, name: "Test", last: "User", role: "test-role"};
 
@@ -71,14 +71,14 @@ describe("enhanceRequestUser()", () => {
     });
 
     it("should return the middleware function when called", () => {
-      expect(userPermission.enhanceRequestUser).to.be.instanceOf(Function);
-      expect(middleware).to.be.instanceOf(Function);
+      assert.equal(typeof userPermission.enhanceRequestUser, "function");
+      assert.equal(typeof middleware, "function");
     });
 
     it("should call next if no user is set in req without errors", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockNext.callCount).to.equal(1);
-      expect(mockNext.args[0]).lengthOf(0);
+      assert.equal(mockNext.callCount, 1);
+      assert.equal(mockNext.args[0].length, 0);
     });
 
     it("should call next with an error if the user does not exist", async () => {
@@ -96,10 +96,11 @@ describe("enhanceRequestUser()", () => {
     it("should log an error if trying to call a method without a permissions table", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
       mockRequest.user.canRead("/test");
-      expect(mockNext.callCount).to.equal(1);
-      expect(mockNext.args[0]).lengthOf(0);
-      expect(mockLogger.error.callCount).to.equal(1);
-      expect(mockLogger.error.args[0][0]).to.equal(
+      assert.equal(mockNext.callCount, 1);
+      assert.equal(mockNext.args[0].length, 0);
+      assert.equal(mockLogger.error.callCount, 1);
+      assert.equal(
+        mockLogger.error.args[0][0],
         "userPermissionMiddleware: calling methods without permissions, please check your current account permissions table"
       );
     });
@@ -152,50 +153,51 @@ describe("enhanceRequestUser()", () => {
       middleware = userPermission.enhanceRequestUser();
     });
 
-    it("should call next without an error and enhance req.user", async () => {   
+    it("should call next without an error and enhance req.user", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockNext.callCount).to.equal(1);
-      expect(mockNext.args[0]).lengthOf(0);
-      expect(mockRequest.user).to.be.an("object");
-      expect(mockRequest.user.permissions).to.deep.equal(mockPermissions);
-      expect(mockRequest.user.canCreate).to.be.instanceOf(Function);
-      expect(mockRequest.user.canRead).to.be.instanceOf(Function);
-      expect(mockRequest.user.canUpdate).to.be.instanceOf(Function);
-      expect(mockRequest.user.canDelete).to.be.instanceOf(Function);
+      assert.equal(mockNext.callCount, 1);
+      assert.equal(mockNext.args[0].length, 0);
+      assert.equal(typeof mockRequest.user, "object");
+      assert.deepEqual(mockRequest.user.permissions, mockPermissions);
+      assert.equal(typeof mockRequest.user.canCreate, "function");
+      assert.equal(typeof mockRequest.user.canRead, "function");
+      assert.equal(typeof mockRequest.user.canUpdate, "function");
+      assert.equal(typeof mockRequest.user.canDelete, "function");
     });
 
     it("should return false when calling canCreate for path /admin/test/role", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user.canCreate("/admin/test/role")).to.equal(false);
+      assert.equal(mockRequest.user.canCreate("/admin/test/role"), false);
     });
 
     it("should return true when calling canRead for path /admin/test/role", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user.canRead("/admin/test/role")).to.equal(true);
+      assert.equal(mockRequest.user.canRead("/admin/test/role"), true);
     });
 
     it("should return false when calling canUpdate for path /admin/other/role", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user.canUpdate("/admin/other/role")).to.equal(false);
+      assert.equal(mockRequest.user.canUpdate("/admin/other/role"), false);
     });
 
     it("should return true when calling canDelete for path /admin/other/role", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user.canDelete("/admin/other/role")).to.equal(true);
+      assert.equal(mockRequest.user.canDelete("/admin/other/role"), true);
     });
 
     it("should return false when calling canRead and log the error for an unknown path", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user.canRead("/admin/unknown/action")).to.equal(false);
-      expect(mockLogger.error.callCount).to.equal(1);
-      expect(mockLogger.error.args[0][0]).to.equal(
+      assert.equal(mockRequest.user.canRead("/admin/unknown/action"), false);
+      assert.equal(mockLogger.error.callCount, 1);
+      assert.equal(
+        mockLogger.error.args[0][0],
         "userPermissionMiddleware: invalid or missing permission path /admin/unknown/action for the current user's permissions"
       );
     });
 
     it("should return false when calling canRead with an argument that is not a string", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user.canRead({"hey": ["I broke stuff"]})).to.equal(false);
+      assert.equal(mockRequest.user.canRead({"hey": ["I broke stuff"]}), false);
     });
   });
 
@@ -231,20 +233,20 @@ describe("enhanceRequestUser()", () => {
 
     it("should call next without an error if the user a testUser specified in config", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockNext.callCount).to.equal(1);
-      expect(mockNext.args[0]).lengthOf(0);
+      assert.equal(mockNext.callCount, 1);
+      assert.equal(mockNext.args[0].length, 0);
     });
 
     it("should enhance the req.user permissions with null if none in db for the testUser", async () => {
       await middleware(mockRequest, mockResponse, mockNext);
-      expect(mockRequest.user).to.be.an("object");
-      expect(mockRequest.user.permissions).to.deep.equal(null);
-      expect(mockRequest.user.canCreate).to.be.instanceOf(Function);
-      expect(mockRequest.user.canRead).to.be.instanceOf(Function);
-      expect(mockRequest.user.canUpdate).to.be.instanceOf(Function);
-      expect(mockRequest.user.canDelete).to.be.instanceOf(Function);
-      expect(mockNext.callCount).to.equal(1);
-      expect(mockNext.args[0]).lengthOf(0);
+      assert.equal(typeof mockRequest.user, "object");
+      assert.equal(mockRequest.user.permissions, null);
+      assert.equal(typeof mockRequest.user.canCreate, "function");
+      assert.equal(typeof mockRequest.user.canRead, "function");
+      assert.equal(typeof mockRequest.user.canUpdate, "function");
+      assert.equal(typeof mockRequest.user.canDelete, "function");
+      assert.equal(mockNext.callCount, 1);
+      assert.equal(mockNext.args[0].length, 0);
     });
 
     describe("with mock permissions data", () => {
@@ -271,29 +273,29 @@ describe("enhanceRequestUser()", () => {
             role: "test-role"
           }
         };
-        const mockLogger = {
+        const scopedMockLogger = {
           error: sinon.stub()
         };
-        userPermission = new UserPermissions({simpleDao, logger: mockLogger}, config);
+        userPermission = new UserPermissions({simpleDao, logger: scopedMockLogger}, config);
         middleware = userPermission.enhanceRequestUser();
       });
 
       it("should enhance the req.user permissions with mock data if present in db for the testUser", async () => {
         await middleware(mockRequest, mockResponse, mockNext);
-        expect(mockRequest.user).to.be.an("object");
-        expect(mockRequest.user.permissions).to.haveOwnProperty("/admin/test/role");
-        expect(mockNext.callCount).to.equal(1);
-        expect(mockNext.args[0]).lengthOf(0);
+        assert.equal(typeof mockRequest.user, "object");
+        assert.ok(Object.hasOwn(mockRequest.user.permissions, "/admin/test/role"));
+        assert.equal(mockNext.callCount, 1);
+        assert.equal(mockNext.args[0].length, 0);
       });
 
       it("should return false when canCreate is called for path /admin/test/role", async () => {
         await middleware(mockRequest, mockResponse, mockNext);
-        expect(mockRequest.user.canCreate("/admin/test/role")).to.equal(false);
+        assert.equal(mockRequest.user.canCreate("/admin/test/role"), false);
       });
 
       it("should return true when canRead is called for path /admin/test/role", async () => {
         await middleware(mockRequest, mockResponse, mockNext);
-        expect(mockRequest.user.canRead("/admin/test/role")).to.equal(true);
+        assert.equal(mockRequest.user.canRead("/admin/test/role"), true);
       });
     });
   });

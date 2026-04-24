@@ -1,12 +1,13 @@
+const {describe, it, beforeEach, afterEach, after} = require("node:test");
+const assert = require("node:assert/strict");
+const request = require("supertest");
+const express = require("express");
+const {SimpleDao} = require("btrz-simple-dao");
+const {MongoFactory, createFixture} = require("btrz-mongo-factory");
+const {UserPermissions} = require("../../index.js");
+const {UserFixture, PermissionFixture} = require("../../models/index.js");
 
 describe("Express integration", () => {
-  const request = require("supertest");
-  const {expect} = require("chai");
-  const express = require("express");
-  const {SimpleDao} = require("btrz-simple-dao");
-  const {MongoFactory, createFixture} = require("btrz-mongo-factory");
-  const {UserPermissions} = require("../../index.js");
-  const {UserFixture, PermissionFixture} = require("../../models/index.js");
   const userId = SimpleDao.objectId();
   const testUserFromJwt = {_id: userId, id: userId.toString(), name: "Test", last: "User", role: "administrator"};
   const mockAccount = {accountId: "testAccount"};
@@ -113,69 +114,44 @@ describe("Express integration", () => {
     return fixturesFactory.clearAll();
   });
 
-  it("should not yet enhance the req.user object", (done) => {
-    request(app)
+  after(async () => {
+    const client = await simpleDao.getCurrentClient();
+    await client.close();
+  });
+
+  it("should not yet enhance the req.user object", async () => {
+    const response = await request(app)
       .get("/public-route")
       .set("Accept", "application/json")
-      .expect(200)
-      .end((err, res) => {
-        if (err) {
-          return done(err);
-        }
-        expect(res.text).to.equal("");
-        return done();
-      });
+      .expect(200);
+    assert.equal(response.text, "");
   });
 
-  it("should return 200 if user has read permission for the path /admin/test/path", (done) => {
-    request(app)
+  it("should return 200 if user has read permission for the path /admin/test/path", async () => {
+    await request(app)
       .get("/read-test")
       .set("Accept", "application/json")
-      .expect(200)
-      .end((err) => {
-        if (err) {
-          return done(err);
-        }
-        return done();
-      });
+      .expect(200);
   });
 
-  it("should return 403 if user does not have create permission for the path /admin/test/path", (done) => {
-    request(app)
+  it("should return 403 if user does not have create permission for the path /admin/test/path", async () => {
+    await request(app)
       .get("/create-test")
       .set("Accept", "application/json")
-      .expect(403)
-      .end((err) => {
-        if (err) {
-          return done(err);
-        }
-        return done();
-      });
+      .expect(403);
   });
 
-  it("should return 403 if user does not have update permission for the path /admin/test/path", (done) => {
-    request(app)
+  it("should return 403 if user does not have update permission for the path /admin/test/path", async () => {
+    await request(app)
       .get("/update-test")
       .set("Accept", "application/json")
-      .expect(403)
-      .end((err) => {
-        if (err) {
-          return done(err);
-        }
-        return done();
-      });
+      .expect(403);
   });
 
-  it("should return 200 if user has delete permission for the path /admin/test/path", (done) => {
-    request(app)
+  it("should return 200 if user has delete permission for the path /admin/test/path", async () => {
+    await request(app)
       .get("/delete-test")
       .set("Accept", "application/json")
-      .expect(200)
-      .end((err) => {
-        if (err) {
-          return done(err);
-        }
-        return done();
-      });
+      .expect(200);
   });
 });
