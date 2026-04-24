@@ -1,6 +1,6 @@
 {
   "name": "btrz-user-permissions",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Betterez API middleware for enhancing user object with permissions",
   "main": "index.js",
   "scripts": {
