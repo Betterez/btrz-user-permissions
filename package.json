@@ -25,9 +25,9 @@
   },
   "devDependencies": {
     "btrz-logger": "6.2.0",
-    "btrz-mongo-factory": "4.4.0",
-    "express": "4.22.1",
-    "sinon": "21.1.2",
+    "btrz-mongo-factory": "4.7.0",
+    "express": "4.22.2",
+    "sinon": "22.0.0",
     "supertest": "7.2.2"
   }
 }
