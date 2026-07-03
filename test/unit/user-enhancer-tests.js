@@ -1,8 +1,22 @@
-const {describe, it, beforeEach, afterEach} = require("node:test");
+const {describe, it, beforeEach, afterEach, mock} = require("node:test");
 const assert = require("node:assert/strict");
-const sinon = require("sinon");
 const {SimpleDao, mockSimpleDao} = require("btrz-simple-dao");
 const {UserPermissions} = require("../../index.js");
+
+function createMockFn(impl = () => undefined) {
+  const fn = mock.fn(impl);
+  Object.defineProperty(fn, "callCount", {
+    get() {
+      return fn.mock.callCount();
+    }
+  });
+  Object.defineProperty(fn, "args", {
+    get() {
+      return fn.mock.calls.map((call) => call.arguments);
+    }
+  });
+  return fn;
+}
 
 describe("enhanceRequestUser()", () => {
   const userId = SimpleDao.objectId().toString();
@@ -14,9 +28,9 @@ describe("enhanceRequestUser()", () => {
   let mockRequest = {};
   /** @type {import("express").Response} */
   let mockResponse = {
-    json: sinon.spy()
+    json: createMockFn()
   };
-  let mockNext = sinon.spy();
+  let mockNext = createMockFn();
 
   let userPermission = null;
   let middleware = null;
@@ -30,14 +44,14 @@ describe("enhanceRequestUser()", () => {
   beforeEach(() => {
     mockRequest = {};
     mockResponse = {
-      json: sinon.spy()
+      json: createMockFn()
     };
-    mockNext = sinon.spy();
+    mockNext = createMockFn();
   });
 
   afterEach(() => {
     simpleDao = null;
-    sinon.restore();
+    mock.restoreAll();
   });
 
   describe("without user", () => {
@@ -56,7 +70,7 @@ describe("enhanceRequestUser()", () => {
         return Promise.resolve(null);
       };
       mockLogger = {
-        error: sinon.stub()
+        error: createMockFn()
       };
       mockRequest = {
         account: {
@@ -127,7 +141,7 @@ describe("enhanceRequestUser()", () => {
       ...permissions
     };
     const mockLogger = {
-      error: sinon.stub()
+      error: createMockFn()
     };
 
     beforeEach(() => {
@@ -225,7 +239,7 @@ describe("enhanceRequestUser()", () => {
         }
       };
       mockLogger = {
-        error: sinon.stub()
+        error: createMockFn()
       };
       userPermission = new UserPermissions({simpleDao, logger: mockLogger}, config);
       middleware = userPermission.enhanceRequestUser();
@@ -274,7 +288,7 @@ describe("enhanceRequestUser()", () => {
           }
         };
         const scopedMockLogger = {
-          error: sinon.stub()
+          error: createMockFn()
         };
         userPermission = new UserPermissions({simpleDao, logger: scopedMockLogger}, config);
         middleware = userPermission.enhanceRequestUser();
